@@ -26,4 +26,4 @@ spring.security.user.password: test
 app.request.max-body-size-bytes: 1048576
 
 logging.level.root: INFO
-logging.level.com.babel.employeeservice: DEBUG
+logging.level.com.chernov.employeeservice: DEBUG

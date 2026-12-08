@@ -26,9 +26,12 @@ springdoc.swagger-ui.path: /swagger-ui.html
 springdoc.api-docs.path: /v3/api-docs
 
 app.request.max-body-size-bytes: 1048576
+app.rate-limit.max-requests: 60
+app.rate-limit.window-seconds: 60
+app.request.timeout-ms: 10000
 
 logging.pattern.console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 logging.level.root: INFO
-logging.level.com.babel.employeeservice: DEBUG
+logging.level.com.chernov.employeeservice: DEBUG
 logging.level.org.hibernate.SQL: WARN
 logging.level.org.springframework.web.filter.CommonsRequestLoggingFilter: DEBUG

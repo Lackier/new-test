@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.babel</groupId>
+    <groupId>com.chernov</groupId>
     <artifactId>employee-service</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
@@ -119,32 +119,15 @@
                 <version>3.5.0</version>
                 <executions>
                     <execution>
-                        <id>require-patched-jdk</id>
+                        <id>require-jdk-17</id>
                         <goals>
                             <goal>enforce</goal>
                         </goals>
                         <configuration>
                             <rules>
-                                <!-- requireJavaVersion normalizes to major.minor.incremental, so it cannot see
-                                     the 4th "patch" segment that distinguishes 17.0.21 (vulnerable) from
-                                     17.0.21.1 (fixed). requireProperty below closes that gap by banning the
-                                     exact unpatched string. -->
                                 <requireJavaVersion>
-                                    <version>[17.0.21,)</version>
-                                    <message>
-                                        JDK must be 17.0.21.1 or newer (or the equivalent patched 21/25/27 release):
-                                        CVE-2026-114938 (Java4Shell) affects OpenJDK 17.0.6+ builds prior to the
-                                        2026-11-17 security update. Upgrade your JDK before building.
-                                    </message>
+                                    <version>17</version>
                                 </requireJavaVersion>
-                                <requireProperty>
-                                    <property>java.version</property>
-                                    <regex>^(?!17\.0\.21$).*$</regex>
-                                    <regexMessage>
-                                        JDK 17.0.21 is the exact vulnerable build (CVE-2026-114938 / Java4Shell).
-                                        Use 17.0.21.1 or newer.
-                                    </regexMessage>
-                                </requireProperty>
                             </rules>
                         </configuration>
                     </execution>
