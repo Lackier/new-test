@@ -3,8 +3,10 @@ package com.chernov.employeeservice.api.exception;
 import com.chernov.employeeservice.api.dto.exception.ApiError;
 import com.chernov.employeeservice.domain.exception.EmployeeNotFoundException;
 import com.chernov.employeeservice.domain.exception.InvalidEmployeeDataException;
+import com.chernov.employeeservice.infrastructure.filter.CorrelationIdFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -81,6 +83,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .error(BAD_REQUEST.getReasonPhrase())
                 .message("Validation failed")
                 .path(path(request))
+                .requestId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .details(details)
                 .build();
 
@@ -98,6 +101,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .error(BAD_REQUEST.getReasonPhrase())
                 .message("Malformed JSON request body")
                 .path(path(request))
+                .requestId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .build();
 
         return ResponseEntity.status(BAD_REQUEST).body(error);
@@ -118,6 +122,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .error(status.getReasonPhrase())
                 .message(message)
                 .path(path(request))
+                .requestId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .details(details)
                 .build();
 

@@ -2,6 +2,7 @@ package com.chernov.employeeservice.infrastructure.filter;
 
 import com.chernov.employeeservice.api.dto.exception.ApiError;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -65,6 +66,7 @@ public class RateLimitFilter implements Filter {
                 .error(TOO_MANY_REQUESTS.getReasonPhrase())
                 .message(String.format("Rate limit exceeded: max %d requests per %d ms", maxRequestsPerWindow, windowMillis))
                 .path(request.getRequestURI())
+                .requestId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .build();
 
         response.setStatus(TOO_MANY_REQUESTS.value());

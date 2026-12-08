@@ -1,7 +1,9 @@
 package com.chernov.employeeservice.api.exception;
 
 import com.chernov.employeeservice.api.dto.exception.ApiError;
+import com.chernov.employeeservice.infrastructure.filter.CorrelationIdFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
@@ -50,6 +52,7 @@ public class ApiErrorAuthenticationHandlers implements AuthenticationEntryPoint,
                 .error(status.getReasonPhrase())
                 .message(message)
                 .path(request.getRequestURI())
+                .requestId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .build();
 
         response.setStatus(status.value());

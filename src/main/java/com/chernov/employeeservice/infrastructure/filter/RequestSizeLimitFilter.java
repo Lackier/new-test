@@ -2,6 +2,7 @@ package com.chernov.employeeservice.infrastructure.filter;
 
 import com.chernov.employeeservice.api.dto.exception.ApiError;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -56,6 +57,7 @@ public class RequestSizeLimitFilter implements Filter {
                 .message(String.format("Request body (%d bytes) exceeds the maximum allowed size (%d bytes)",
                         contentLength, maxBodySizeBytes))
                 .path(request.getRequestURI())
+                .requestId(MDC.get(CorrelationIdFilter.MDC_KEY))
                 .build();
 
         response.setStatus(PAYLOAD_TOO_LARGE.value());

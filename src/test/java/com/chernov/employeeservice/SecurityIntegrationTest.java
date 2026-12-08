@@ -26,6 +26,7 @@ class SecurityIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(response.getHeaders().getFirst("WWW-Authenticate")).startsWith("Basic");
         assertThat(response.getBody()).contains("\"status\":401").contains("\"path\":\"/v1/employees\"");
+        assertThat(response.getHeaders().getFirst("X-Request-Id")).isNotBlank();
     }
 
     @Test
