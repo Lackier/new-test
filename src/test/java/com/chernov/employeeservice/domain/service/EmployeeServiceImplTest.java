@@ -8,6 +8,7 @@ import com.chernov.employeeservice.api.dto.response.EmployeeResponse;
 import com.chernov.employeeservice.domain.entity.Employee;
 import com.chernov.employeeservice.domain.entity.Sex;
 import com.chernov.employeeservice.mapper.EmployeeMapper;
+import com.chernov.employeeservice.mapper.EmployeeMapperImpl;
 import com.chernov.employeeservice.domain.repository.EmployeeRepository;
 import com.chernov.employeeservice.domain.service.impl.EmployeeServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +40,7 @@ class EmployeeServiceImplTest {
     @Mock
     private EmployeeRepository employeeRepository;
 
-    private final EmployeeMapper employeeMapper = new EmployeeMapper();
+    private final EmployeeMapper employeeMapper = new EmployeeMapperImpl();
 
     private EmployeeServiceImpl employeeService;
 

@@ -64,6 +64,12 @@ public class Employee {
     @Column(nullable = false)
     private Long version;
 
+    // @ConstructorProperties lets MapStruct match constructor params to source properties by
+    // name without relying on the -parameters compiler flag being set.
+    @java.beans.ConstructorProperties({
+            "firstName", "middleName", "paternalLastName", "maternalLastName",
+            "age", "sex", "birthDate", "position", "active"
+    })
     public Employee(String firstName, String middleName, String paternalLastName, String maternalLastName,
                      Integer age, Sex sex, LocalDate birthDate, String position, boolean active) {
         this.firstName = firstName;
