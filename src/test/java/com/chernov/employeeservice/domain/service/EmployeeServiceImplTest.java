@@ -62,7 +62,7 @@ class EmployeeServiceImplTest {
         Page<EmployeeResponse> result = employeeService.findAll(pageable);
 
         assertThat(result.getContent()).hasSize(1);
-        assertThat(result.getContent().get(0).getFirstName()).isEqualTo("Maria");
+        assertThat(result.getContent().get(0).firstName()).isEqualTo("Maria");
     }
 
     @Test
@@ -71,7 +71,7 @@ class EmployeeServiceImplTest {
 
         EmployeeResponse result = employeeService.findById(1L);
 
-        assertThat(result.getId()).isEqualTo(1L);
+        assertThat(result.id()).isEqualTo(1L);
     }
 
     @Test
@@ -151,8 +151,8 @@ class EmployeeServiceImplTest {
 
         EmployeeResponse result = employeeService.update(1L, update);
 
-        assertThat(result.getPosition()).isEqualTo("Senior Developer");
-        assertThat(result.getFirstName()).isEqualTo("Maria");
+        assertThat(result.position()).isEqualTo("Senior Developer");
+        assertThat(result.firstName()).isEqualTo("Maria");
     }
 
     @Test
@@ -166,7 +166,7 @@ class EmployeeServiceImplTest {
 
         EmployeeResponse result = employeeService.update(1L, update);
 
-        assertThat(result.getMiddleName()).isEqualTo("Elena");
+        assertThat(result.middleName()).isEqualTo("Elena");
     }
 
     @Test
@@ -180,7 +180,7 @@ class EmployeeServiceImplTest {
 
         EmployeeResponse result = employeeService.update(1L, update);
 
-        assertThat(result.getMiddleName()).isNull();
+        assertThat(result.middleName()).isNull();
     }
 
     @Test

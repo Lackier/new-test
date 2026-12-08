@@ -16,15 +16,15 @@ public class EmployeeMapper {
 
     public Employee toEntity(EmployeeRequest request) {
         return new Employee(
-                request.getFirstName(),
-                request.getMiddleName(),
-                request.getPaternalLastName(),
-                request.getMaternalLastName(),
-                request.getAge(),
-                request.getSex() == null ? Sex.UNSPECIFIED : request.getSex(),
-                request.getBirthDate(),
-                request.getPosition(),
-                request.getActive() == null || request.getActive());
+                request.firstName(),
+                request.middleName(),
+                request.paternalLastName(),
+                request.maternalLastName(),
+                request.age(),
+                request.sex() == null ? Sex.UNSPECIFIED : request.sex(),
+                request.birthDate(),
+                request.position(),
+                request.active() == null || request.active());
     }
 
     public void applyUpdate(Employee employee, EmployeeUpdateRequest update) {

@@ -109,7 +109,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     private void validateAgeMatchesBirthDate(EmployeeRequest request) {
-        if (AgeBirthDateConsistency.isNotConsistent(request.getAge(), request.getBirthDate())) {
+        if (AgeBirthDateConsistency.isNotConsistent(request.age(), request.birthDate())) {
             throw new InvalidEmployeeDataException(AGE_BIRTH_DATE_MISMATCH);
         }
     }

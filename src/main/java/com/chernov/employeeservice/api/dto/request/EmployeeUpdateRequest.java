@@ -21,6 +21,13 @@ import static com.chernov.employeeservice.domain.constants.PaginationDefaults.*;
  * allowing full or partial updates through PUT /employees/{id}. middleName and
  * maternalLastName use JsonNullable so an explicit {@code null} (clear the field) can be
  * told apart from the key simply being absent (leave the field untouched).
+ *
+ * Deliberately NOT a record (unlike EmployeeRequest/EmployeeResponse/ApiError): verified with
+ * a standalone javac reproduction that Lombok 1.18.30's @Builder.Default on a record component
+ * compiles with only a warning ("requires an initializing expression") and silently produces no
+ * default at all - the component ends up null, not JsonNullable.undefined(). That breaks the
+ * exact semantics this class exists for, so middleName/maternalLastName need a real field
+ * initializer, which only a class supports here.
  */
 @Getter
 @Setter
