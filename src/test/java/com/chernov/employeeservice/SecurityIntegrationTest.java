@@ -54,6 +54,21 @@ class SecurityIntegrationTest {
     }
 
     @Test
+    void livenessAndReadinessProbes_withoutCredentials_areOpen() {
+        assertThat(restTemplate.getForEntity("/actuator/health/liveness", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+        assertThat(restTemplate.getForEntity("/actuator/health/readiness", String.class).getStatusCode())
+                .isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void metricsEndpoint_withoutCredentials_requiresAuth() {
+        ResponseEntity<String> response = restTemplate.getForEntity("/actuator/prometheus", String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     void swaggerDocs_withoutCredentials_isOpen() {
         ResponseEntity<String> response = restTemplate.getForEntity("/v3/api-docs", String.class);
 
