@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Employee Service",
-    "description": "REST API for managing employees (Babel/Invex technical test).",
+    "description": "REST API for managing employees.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

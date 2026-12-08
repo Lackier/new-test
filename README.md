@@ -1,14 +1,17 @@
 # Employee Service
 
-REST microservice for managing employees (Babel/Invex technical test).
+REST microservice for managing employees.
 
 ## Stack
 
 - Java 17
 - Spring Boot 2.7.18 (Web, Data JPA, Validation, Actuator)
 - MySQL 8.0 (runtime) + H2 (tests only) + Flyway migrations
+- MapStruct (entity/DTO mapping) + Lombok
 - springdoc-openapi (Swagger UI)
+- Micrometer + Prometheus (metrics), liveness/readiness probes
 - JUnit 5 + Mockito + AssertJ + MockMvc
+- JaCoCo (coverage report)
 - Docker / Docker Compose
 - Spring Security (HTTP Basic)
 
@@ -41,7 +44,8 @@ The app starts on `http://localhost:8080`.
 
 - Swagger UI: `http://localhost:8080/swagger-ui.html` (open, no auth)
 - OpenAPI JSON: `http://localhost:8080/v3/api-docs` (open, no auth)
-- Health check: `http://localhost:8080/actuator/health` (open, no auth)
+- Health/liveness/readiness: `http://localhost:8080/actuator/health`, `/actuator/health/liveness`, `/actuator/health/readiness` (open, no auth)
+- Metrics: `http://localhost:8080/actuator/prometheus`, `/actuator/metrics` (require HTTP Basic auth, unlike health/info)
 - All `/v1/employees/**` endpoints require HTTP Basic auth — default `admin`/`admin`, overridable via `SECURITY_USERNAME`/`SECURITY_PASSWORD` env vars (e.g. `curl -u admin:admin http://localhost:8080/v1/employees`)
 
 ## Postman collection
@@ -57,9 +61,12 @@ mvn test
 Includes:
 - `EmployeeServiceImplTest` (Mockito) — business rules: batch creation, partial update, search, error cases.
 - `EmployeeControllerTest` (`@WebMvcTest` + MockMvc, security filters disabled) — HTTP status codes, payload validation.
-- `EmployeeRepositoryTest` (`@DataJpaTest`) — partial name search, automatic timestamp.
-- `SecurityIntegrationTest` (`@SpringBootTest`, real embedded server + `TestRestTemplate`) — 401 without credentials, 401 with wrong credentials, 200 with correct ones, Swagger/health stay open.
+- `EmployeeRepositoryTest` (`@DataJpaTest`) — partial name search, sorting, optimistic locking conflict, automatic timestamp.
+- `SecurityIntegrationTest` (`@SpringBootTest`, real embedded server + `TestRestTemplate`) — 401/403 as `ApiError`, 200 with correct creds, liveness/readiness open, metrics require auth, Swagger/health stay open.
+- `RateLimitFilterTest`, `CorrelationIdFilterTest`, `IdempotencyFilterTest` — plain unit tests for the custom servlet filters.
 - `EmployeeServiceApplicationTests` — context load.
+
+Coverage report (JaCoCo): `target/site/jacoco/index.html` after `mvn test`.
 
 ## "Employee" model
 
@@ -90,7 +97,9 @@ Base path: `/v1/employees`
 | DELETE | `/v1/employees/{id}` | Delete by id (204) |
 | GET | `/v1/employees/search?name=&page=&size=&sortBy=&direction=` | Case-insensitive partial match across all name fields, paginated and sorted |
 
-`GET` list/search responses use Spring Data's standard `Page` JSON shape: `{ "content": [...], "totalElements": N, "totalPages": N, "number": 0, "size": 20, ... }`.
+`GET` list/search responses use a small custom `PageResponse` shape (not Spring Data's raw `Page`/`PageImpl`, which isn't a documented stable contract): `{ "content": [...], "page": 0, "size": 20, "totalElements": N, "totalPages": N }`.
+
+`POST` accepts an optional `Idempotency-Key` header: a retried request with the same key returns the exact same response (status + body) instead of creating a duplicate batch; without the header, behavior is unchanged. Every response also carries an `X-Request-Id` header (echoed back if the caller sent one, generated otherwise) that also appears in server logs and in the `requestId` field of any `ApiError` body, for correlating a specific failure with the logs.
 
 `sortBy` is an enum allow-list (`ID`, `FIRST_NAME`, `PATERNAL_LAST_NAME`, `AGE`, `BIRTH_DATE`, `REGISTRATION_DATE`; default `ID`), `direction` is `ASC`/`DESC` (default `ASC`) — an invalid value for either returns 400 rather than binding to an arbitrary/unsafe property name.
 
@@ -123,17 +132,25 @@ curl -u admin:admin "http://localhost:8080/v1/employees/search?name=mar&page=1&s
 ## Project structure
 
 ```
-src/main/java/com/babel/employeeservice/
-  config/            OpenAPI, Jackson (JsonNullableModule), Spring Security, request logging, body size limit filter, GlobalExceptionHandler
-  constants/         validation/format constants
-  controller/        EmployeeController (REST)
-  dto/request/       EmployeeRequest, EmployeeUpdateRequest
-  dto/response/      EmployeeResponse
-  dto/exception/     ApiError (error response DTO)
-  exception/         custom domain exceptions (EmployeeNotFoundException, InvalidEmployeeDataException)
-  entity/            Employee (JPA entity), Sex (enum)
-  mapper/            EmployeeMapper (entity <-> DTO)
-  repository/        EmployeeRepository (Spring Data JPA)
-  service/           EmployeeService + impl
-  util/              AgeBirthDateConsistency
+src/main/java/com/chernov/employeeservice/
+  api/                        inbound/driving side (what callers see)
+    controller/                 EmployeeController (REST)
+    dto/request/                EmployeeRequest, EmployeeUpdateRequest, EmployeeSortField
+    dto/response/               EmployeeResponse, PageResponse<T>
+    dto/exception/              ApiError (error response DTO, record)
+    exception/                  GlobalExceptionHandler, ApiErrorAuthenticationHandlers (401/403 as ApiError)
+  domain/                     business logic, independent of transport/HTTP
+    entity/                      Employee (JPA entity, no public setters/@Builder), Sex (enum)
+    service/ (+ impl/)           EmployeeService
+    repository/                  EmployeeRepository (Spring Data JPA)
+    exception/                   EmployeeNotFoundException, InvalidEmployeeDataException
+    constants/                   EmployeeFieldLimits, EmployeeValidationMessages, PaginationDefaults
+    util/                        AgeBirthDateConsistency
+  infrastructure/             cross-cutting technical concerns
+    config/                      OpenAPI, Jackson, Spring Security, request logging
+    filter/                      CorrelationIdFilter, RequestSizeLimitFilter, RateLimitFilter, IdempotencyFilter
+    validation/                  JsonNullableValueExtractor
+  mapper/                     EmployeeMapper (MapStruct interface, entity <-> DTO), sits between api and domain
 ```
+
+`EmployeeRequest`, `EmployeeResponse` and `ApiError` are Java records with a Lombok `@Builder`; `EmployeeUpdateRequest` stays a Lombok class on purpose (its `JsonNullable` fields need real `@Builder.Default` initializers, which Lombok can't give a record component - see `INTERVIEW_QA.md`).
