@@ -15,46 +15,45 @@ import java.util.stream.Collectors;
 public class EmployeeMapper {
 
     public Employee toEntity(EmployeeRequest request) {
-        return Employee.builder()
-                .firstName(request.getFirstName())
-                .middleName(request.getMiddleName())
-                .paternalLastName(request.getPaternalLastName())
-                .maternalLastName(request.getMaternalLastName())
-                .age(request.getAge())
-                .sex(request.getSex() == null ? Sex.UNSPECIFIED : request.getSex())
-                .birthDate(request.getBirthDate())
-                .position(request.getPosition())
-                .active(request.getActive() == null || request.getActive())
-                .build();
+        return new Employee(
+                request.getFirstName(),
+                request.getMiddleName(),
+                request.getPaternalLastName(),
+                request.getMaternalLastName(),
+                request.getAge(),
+                request.getSex() == null ? Sex.UNSPECIFIED : request.getSex(),
+                request.getBirthDate(),
+                request.getPosition(),
+                request.getActive() == null || request.getActive());
     }
 
     public void applyUpdate(Employee employee, EmployeeUpdateRequest update) {
         if (update.getFirstName() != null) {
-            employee.setFirstName(update.getFirstName());
+            employee.changeFirstName(update.getFirstName());
         }
         if (update.getMiddleName().isPresent()) {
-            employee.setMiddleName(update.getMiddleName().get());
+            employee.changeMiddleName(update.getMiddleName().get());
         }
         if (update.getPaternalLastName() != null) {
-            employee.setPaternalLastName(update.getPaternalLastName());
+            employee.changePaternalLastName(update.getPaternalLastName());
         }
         if (update.getMaternalLastName().isPresent()) {
-            employee.setMaternalLastName(update.getMaternalLastName().get());
+            employee.changeMaternalLastName(update.getMaternalLastName().get());
         }
         if (update.getAge() != null) {
-            employee.setAge(update.getAge());
+            employee.changeAge(update.getAge());
         }
         if (update.getSex() != null) {
-            employee.setSex(update.getSex());
+            employee.changeSex(update.getSex());
         }
         if (update.getBirthDate() != null) {
-            employee.setBirthDate(update.getBirthDate());
+            employee.changeBirthDate(update.getBirthDate());
         }
         if (update.getPosition() != null) {
-            employee.setPosition(update.getPosition());
+            employee.changePosition(update.getPosition());
         }
         if (update.getActive() != null) {
-            employee.setActive(update.getActive());
+            employee.changeActive(update.getActive());
         }
     }
 

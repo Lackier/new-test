@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,31 +27,21 @@ class EmployeeRepositoryTest {
     @Autowired
     private TestEntityManager entityManager;
 
+    private static final LocalDate MARIA_BIRTH_DATE = LocalDate.of(1994, 1, 10);
+    private static final LocalDate JUAN_BIRTH_DATE = LocalDate.of(1984, 3, 20);
+
     @BeforeEach
     void setUp() {
         employeeRepository.saveAll(List.of(
-                Employee.builder()
-                        .firstName("Maria")
-                        .middleName("Elena")
-                        .paternalLastName("Gonzalez")
-                        .maternalLastName("Lopez")
-                        .age(30)
-                        .sex(Sex.FEMALE)
-                        .birthDate(LocalDate.of(1994, 1, 10))
-                        .position("Developer")
-                        .active(true)
-                        .build(),
-                Employee.builder()
-                        .firstName("Juan")
-                        .paternalLastName("Martinez")
-                        .maternalLastName("Ramirez")
-                        .age(40)
-                        .sex(Sex.MALE)
-                        .birthDate(LocalDate.of(1984, 3, 20))
-                        .position("Manager")
-                        .active(true)
-                        .build()
+                new Employee("Maria", "Elena", "Gonzalez", "Lopez",
+                        age(MARIA_BIRTH_DATE), Sex.FEMALE, MARIA_BIRTH_DATE, "Developer", true),
+                new Employee("Juan", null, "Martinez", "Ramirez",
+                        age(JUAN_BIRTH_DATE), Sex.MALE, JUAN_BIRTH_DATE, "Manager", true)
         ));
+    }
+
+    private static int age(LocalDate birthDate) {
+        return Period.between(birthDate, LocalDate.now()).getYears();
     }
 
     @Test
@@ -82,20 +73,15 @@ class EmployeeRepositoryTest {
                 .findAll(PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "age")))
                 .getContent();
 
-        assertThat(result).extracting(Employee::getAge).containsExactly(40, 30);
+        assertThat(result).extracting(Employee::getAge)
+                .containsExactly(age(JUAN_BIRTH_DATE), age(MARIA_BIRTH_DATE));
     }
 
     @Test
     void concurrentUpdate_withStaleVersion_throwsOptimisticLockingFailure() {
-        Employee saved = employeeRepository.save(Employee.builder()
-                .firstName("Carlos")
-                .paternalLastName("Diaz")
-                .age(28)
-                .sex(Sex.MALE)
-                .birthDate(LocalDate.of(1996, 6, 15))
-                .position("QA")
-                .active(true)
-                .build());
+        LocalDate carlosBirthDate = LocalDate.of(1996, 6, 15);
+        Employee saved = employeeRepository.save(new Employee("Carlos", null, "Diaz", null,
+                age(carlosBirthDate), Sex.MALE, carlosBirthDate, "QA", true));
         entityManager.flush();
         entityManager.clear();
 
@@ -103,12 +89,12 @@ class EmployeeRepositoryTest {
         entityManager.clear();
         Employee copyB = employeeRepository.findById(saved.getId()).orElseThrow();
 
-        copyB.setPosition("Updated by B");
+        copyB.changePosition("Updated by B");
         employeeRepository.save(copyB);
         entityManager.flush();
         entityManager.clear();
 
-        copyA.setPosition("Updated by A");
+        copyA.changePosition("Updated by A");
         assertThatThrownBy(() -> {
             employeeRepository.save(copyA);
             entityManager.flush();

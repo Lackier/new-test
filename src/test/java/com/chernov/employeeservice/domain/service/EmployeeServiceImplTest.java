@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -48,16 +49,9 @@ class EmployeeServiceImplTest {
     void setUp() {
         employeeService = new EmployeeServiceImpl(employeeRepository, employeeMapper);
         LocalDate birthDate = LocalDate.of(1994, 1, 10);
-        employee = Employee.builder()
-                .id(1L)
-                .firstName("Maria")
-                .paternalLastName("Gonzalez")
-                .age(Period.between(birthDate, LocalDate.now()).getYears())
-                .sex(Sex.FEMALE)
-                .birthDate(birthDate)
-                .position("Developer")
-                .active(true)
-                .build();
+        employee = new Employee("Maria", null, "Gonzalez", null,
+                Period.between(birthDate, LocalDate.now()).getYears(), Sex.FEMALE, birthDate, "Developer", true);
+        ReflectionTestUtils.setField(employee, "id", 1L);
     }
 
     @Test
@@ -163,7 +157,7 @@ class EmployeeServiceImplTest {
 
     @Test
     void update_withAbsentMiddleName_leavesFieldUnchanged() {
-        employee.setMiddleName("Elena");
+        employee.changeMiddleName("Elena");
         when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee));
         when(employeeRepository.save(any(Employee.class))).thenReturn(employee);
         EmployeeUpdateRequest update = EmployeeUpdateRequest.builder()
@@ -177,7 +171,7 @@ class EmployeeServiceImplTest {
 
     @Test
     void update_withExplicitNullMiddleName_clearsField() {
-        employee.setMiddleName("Elena");
+        employee.changeMiddleName("Elena");
         when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee));
         when(employeeRepository.save(any(Employee.class))).thenReturn(employee);
         EmployeeUpdateRequest update = EmployeeUpdateRequest.builder()
