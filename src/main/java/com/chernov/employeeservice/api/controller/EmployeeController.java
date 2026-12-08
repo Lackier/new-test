@@ -5,6 +5,7 @@ import com.chernov.employeeservice.api.dto.request.EmployeeRequest;
 import com.chernov.employeeservice.api.dto.request.EmployeeSortField;
 import com.chernov.employeeservice.api.dto.request.EmployeeUpdateRequest;
 import com.chernov.employeeservice.api.dto.response.EmployeeResponse;
+import com.chernov.employeeservice.api.dto.response.PageResponse;
 import com.chernov.employeeservice.domain.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,7 +14,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -53,14 +53,14 @@ public class EmployeeController {
             @ApiResponse(responseCode = "400", description = BAD_REQUEST_DESCRIPTION,
                     content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<Page<EmployeeResponse>> getAll(
+    public ResponseEntity<PageResponse<EmployeeResponse>> getAll(
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE)
             @Min(MIN_PAGE_SIZE) @Max(MAX_PAGE_SIZE) int size,
             @RequestParam(defaultValue = "ID") EmployeeSortField sortBy,
             @RequestParam(defaultValue = "ASC") Sort.Direction direction) {
         Sort sort = Sort.by(direction, sortBy.getProperty());
-        return ResponseEntity.ok(employeeService.findAll(PageRequest.of(page, size, sort)));
+        return ResponseEntity.ok(PageResponse.from(employeeService.findAll(PageRequest.of(page, size, sort))));
     }
 
     @GetMapping("/search")
@@ -70,7 +70,7 @@ public class EmployeeController {
             @ApiResponse(responseCode = "400", description = BAD_REQUEST_DESCRIPTION,
                     content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiError.class)))
     })
-    public ResponseEntity<Page<EmployeeResponse>> search(
+    public ResponseEntity<PageResponse<EmployeeResponse>> search(
             @RequestParam @Parameter(description = "Partial name to search for") String name,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "" + DEFAULT_PAGE_SIZE)
@@ -78,7 +78,7 @@ public class EmployeeController {
             @RequestParam(defaultValue = "ID") EmployeeSortField sortBy,
             @RequestParam(defaultValue = "ASC") Sort.Direction direction) {
         Sort sort = Sort.by(direction, sortBy.getProperty());
-        return ResponseEntity.ok(employeeService.search(name, PageRequest.of(page, size, sort)));
+        return ResponseEntity.ok(PageResponse.from(employeeService.search(name, PageRequest.of(page, size, sort))));
     }
 
     @GetMapping("/{id}")
